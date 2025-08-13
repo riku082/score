@@ -126,18 +126,18 @@
         /* トーナメント情報 */
         .tournament-badge {
             position: absolute;
-            top: 30px;
-            left: 30px;
+            top: 6%;
+            left: 3.75%;
             background: rgba(0,0,0,0.8);
-            padding: 10px 20px;
-            border-radius: 25px;
+            padding: calc(0.02 * min(100vw, 800px)) calc(0.025 * min(100vw, 800px));
+            border-radius: calc(0.03125 * min(100vw, 800px));
             border: 2px solid #00ff88;
             backdrop-filter: blur(10px);
         }
 
         .tournament-name {
             color: #00ff88;
-            font-size: 12px;
+            font-size: calc(0.015 * min(100vw, 800px));
             font-weight: bold;
             letter-spacing: 2px;
             text-transform: uppercase;
@@ -145,7 +145,7 @@
 
         .tournament-round {
             color: #fff;
-            font-size: 11px;
+            font-size: calc(0.01375 * min(100vw, 800px));
             margin-top: 4px;
             letter-spacing: 1px;
             opacity: 0.9;
@@ -156,7 +156,7 @@
             position: absolute;
             bottom: 0;
             width: 100%;
-            padding: 40px;
+            padding: 8%;
             background: linear-gradient(
                 to top,
                 rgba(0,0,0,0.95) 0%,
@@ -180,37 +180,37 @@
 
         .player-name {
             color: #fff;
-            font-size: 28px;
+            font-size: calc(0.035 * min(100vw, 800px));
             font-weight: bold;
             text-transform: uppercase;
             letter-spacing: 1px;
-            margin-bottom: 5px;
+            margin-bottom: calc(0.00625 * min(100vw, 800px));
             text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
         }
 
         /* ダブルス時の2人目の名前のスタイル */
         .player-name-doubles {
-            font-size: 22px;
-            margin-top: 5px;
-            margin-bottom: 5px;
+            font-size: calc(0.0275 * min(100vw, 800px));
+            margin-top: calc(0.00625 * min(100vw, 800px));
+            margin-bottom: calc(0.00625 * min(100vw, 800px));
         }
 
         /* ダブルスモード時の1人目の名前調整 */
         .doubles-mode .player-name:first-of-type {
-            font-size: 22px;
+            font-size: calc(0.0275 * min(100vw, 800px));
         }
 
         .player-country {
             color: #888;
-            font-size: 14px;
+            font-size: calc(0.0175 * min(100vw, 800px));
             letter-spacing: 2px;
         }
 
         .vs-divider {
             color: #00ff88;
-            font-size: 20px;
+            font-size: calc(0.025 * min(100vw, 800px));
             font-weight: bold;
-            padding: 0 20px;
+            padding: 0 calc(0.025 * min(100vw, 800px));
             position: relative;
         }
 
@@ -218,51 +218,51 @@
         .vs-divider::after {
             content: '';
             position: absolute;
-            width: 30px;
+            width: calc(0.0375 * min(100vw, 800px));
             height: 1px;
             background: #00ff88;
             top: 50%;
         }
 
         .vs-divider::before {
-            left: -35px;
+            left: calc(-0.04375 * min(100vw, 800px));
         }
 
         .vs-divider::after {
-            right: -35px;
+            right: calc(-0.04375 * min(100vw, 800px));
         }
 
         /* スコア表示 */
         .score-container {
             display: flex;
             justify-content: center;
-            gap: 30px;
-            margin-top: 20px;
+            gap: calc(0.0375 * min(100vw, 800px));
+            margin-top: calc(0.025 * min(100vw, 800px));
         }
 
         .game-score {
             background: rgba(255,255,255,0.1);
             border: 1px solid rgba(255,255,255,0.2);
-            border-radius: 10px;
-            padding: 10px 20px;
+            border-radius: calc(0.0125 * min(100vw, 800px));
+            padding: calc(0.0125 * min(100vw, 800px)) calc(0.025 * min(100vw, 800px));
             backdrop-filter: blur(5px);
         }
 
         .game-label {
             color: #888;
-            font-size: 10px;
+            font-size: calc(0.0125 * min(100vw, 800px));
             text-transform: uppercase;
             letter-spacing: 1px;
-            margin-bottom: 5px;
+            margin-bottom: calc(0.00625 * min(100vw, 800px));
         }
 
         .score {
             color: #fff;
-            font-size: 24px;
+            font-size: calc(0.03 * min(100vw, 800px));
             font-weight: bold;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: calc(0.0125 * min(100vw, 800px));
         }
 
         .score-divider {
@@ -276,13 +276,13 @@
         /* 勝者インジケーター */
         .winner-indicator {
             position: absolute;
-            bottom: 36%;  /* パーセンテージで指定 */
+            bottom: 40%;
             background: linear-gradient(135deg, #00ff88, #00cc66);
             color: #000;
-            padding: 8px 20px;
-            border-radius: 20px;
+            padding: calc(0.01 * min(100vw, 800px)) calc(0.025 * min(100vw, 800px));
+            border-radius: calc(0.025 * min(100vw, 800px));
             font-weight: bold;
-            font-size: 12px;
+            font-size: calc(0.015 * min(100vw, 800px));
             text-transform: uppercase;
             letter-spacing: 1px;
             animation: pulse 2s infinite;
@@ -322,151 +322,14 @@
         /* 日付と場所 */
         .match-info {
             position: absolute;
-            bottom: 20px;
-            left: 40px;
+            bottom: 4%;
+            left: 5%;
             color: #666;
-            font-size: 12px;
+            font-size: calc(0.015 * min(100vw, 800px));
             letter-spacing: 1px;
         }
 
-        /* レスポンシブ対応 */
-        @media (max-width: 768px) {
-            .player-name {
-                font-size: 16px;
-            }
-            
-            .player-name-doubles {
-                font-size: 14px;
-            }
-            
-            .doubles-mode .player-name:first-of-type {
-                font-size: 14px;
-            }
-
-            .score {
-                font-size: 14px;
-            }
-            
-            .game-label {
-                font-size: 8px;
-            }
-            
-            .game-score {
-                padding: 5px 10px;
-            }
-
-            .score-container {
-                gap: 8px;
-            }
-            
-            .tournament-badge {
-                top: 15px;
-                left: 15px;
-                padding: 6px 12px;
-            }
-            
-            .tournament-name {
-                font-size: 10px;
-            }
-            
-            .tournament-round {
-                font-size: 9px;
-            }
-            
-            .winner-indicator {
-                bottom: 38%;
-                font-size: 10px;
-                padding: 5px 12px;
-            }
-            
-            .winner-indicator.winner-player1 {
-                left: 5%;
-            }
-            
-            .winner-indicator.winner-player2 {
-                right: 5%;
-            }
-            
-            .match-info {
-                font-size: 9px;
-                bottom: 10px;
-                left: 20px;
-            }
-            
-            .match-result {
-                padding: 20px 15px;
-            }
-            
-            .diagonal-accent {
-                display: none;
-            }
-        }
-        
-        @media (max-width: 480px) {
-            .player-name {
-                font-size: 14px;
-            }
-            
-            .player-name-doubles {
-                font-size: 12px;
-            }
-            
-            .doubles-mode .player-name:first-of-type {
-                font-size: 12px;
-            }
-
-            .score {
-                font-size: 12px;
-            }
-            
-            .game-label {
-                font-size: 7px;
-            }
-            
-            .game-score {
-                padding: 4px 8px;
-            }
-
-            .score-container {
-                flex-direction: row;
-                flex-wrap: wrap;
-                gap: 5px;
-                justify-content: center;
-            }
-            
-            .tournament-badge {
-                top: 10px;
-                left: 10px;
-                padding: 5px 10px;
-            }
-            
-            .tournament-name {
-                font-size: 9px;
-            }
-            
-            .tournament-round {
-                font-size: 8px;
-            }
-            
-            .winner-indicator {
-                bottom: 35%;
-                font-size: 9px;
-                padding: 4px 10px;
-            }
-            
-            .match-result {
-                padding: 15px 10px;
-            }
-            
-            .vs-divider {
-                font-size: 14px;
-                padding: 0 8px;
-            }
-            
-            .player-country {
-                font-size: 10px;
-            }
-        }
+        /* レスポンシブ対応 - モバイルでもPC版と同じ比率を維持 */
 
         /* 編集モード用スタイル */
         .editable {
