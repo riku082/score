@@ -276,7 +276,7 @@
         /* 勝者インジケーター */
         .winner-indicator {
             position: absolute;
-            bottom: 48%;  /* 名前より上に配置 */
+            bottom: 48%;  /* シングルス時の位置 */
             background: linear-gradient(135deg, #00ff88, #00cc66);
             color: #000;
             padding: calc(0.008 * min(100vw, 800px)) calc(0.02 * min(100vw, 800px));
@@ -290,6 +290,11 @@
             transform-origin: center;
             z-index: 10;
             box-shadow: 0 4px 15px rgba(0, 255, 136, 0.5);
+        }
+        
+        /* ダブルスモード時の位置調整 */
+        .doubles-mode .winner-indicator {
+            bottom: 52%;  /* ダブルス時はより上に配置 */
         }
         
         /* プレイヤー1が勝者の場合 */
