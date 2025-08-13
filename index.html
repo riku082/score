@@ -797,13 +797,13 @@
                 // ダブルスの場合
                 document.querySelector('.result-card').classList.add('doubles-mode');
                 document.getElementById('player1Name').textContent = document.getElementById('team1Player1Input').value;
-                document.getElementById('player1Name').style.fontSize = '22px';
+                document.getElementById('player1Name').style.fontSize = '';  // CSSのダブルスモードスタイルを適用
                 document.getElementById('player1Name2').textContent = document.getElementById('team1Player2Input').value;
                 document.getElementById('player1Name2').style.display = 'block';
                 document.getElementById('player1Country').textContent = document.getElementById('team1CountryInput').value;
                 
                 document.getElementById('player2Name').textContent = document.getElementById('team2Player1Input').value;
-                document.getElementById('player2Name').style.fontSize = '22px';
+                document.getElementById('player2Name').style.fontSize = '';  // CSSのダブルスモードスタイルを適用
                 document.getElementById('player2Name2').textContent = document.getElementById('team2Player2Input').value;
                 document.getElementById('player2Name2').style.display = 'block';
                 document.getElementById('player2Country').textContent = document.getElementById('team2CountryInput').value;
@@ -811,12 +811,12 @@
                 // シングルスの場合
                 document.querySelector('.result-card').classList.remove('doubles-mode');
                 document.getElementById('player1Name').textContent = document.getElementById('player1Input').value;
-                document.getElementById('player1Name').style.fontSize = '28px';
+                document.getElementById('player1Name').style.fontSize = '';  // CSSのデフォルトスタイルを適用
                 document.getElementById('player1Name2').style.display = 'none';
                 document.getElementById('player1Country').textContent = document.getElementById('country1Input').value;
                 
                 document.getElementById('player2Name').textContent = document.getElementById('player2Input').value;
-                document.getElementById('player2Name').style.fontSize = '28px';
+                document.getElementById('player2Name').style.fontSize = '';  // CSSのデフォルトスタイルを適用
                 document.getElementById('player2Name2').style.display = 'none';
                 document.getElementById('player2Country').textContent = document.getElementById('country2Input').value;
             }
