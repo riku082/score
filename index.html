@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>バドミントン試合結果エディター</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            padding-right: 340px; /* エディターパネル分の余白を確保 */
+        }
+
+        @media (max-width: 1200px) {
+            body {
+                padding: 10px;
+                padding-bottom: 50vh; /* モバイルでは下にエディター分の余白 */
+                display: block;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+                padding-bottom: 60vh;
+            }
+        }
+
+        .result-card {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            height: 500px;
+            background: #000;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            transition: transform 0.3s ease;
+            margin: 0 auto;
+        }
+        
+        @media (max-width: 768px) {
+            .result-card {
+                height: 400px;
+                max-width: 100%;
+                border-radius: 15px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .result-card {
+                height: 350px;
+            }
+        }
+
+        .result-card:hover {
+            transform: translateY(-10px);
+        }
+
+        /* 背景画像エリア */
+        .player-image {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><rect fill="%23333" width="800" height="500"/><text x="400" y="250" text-anchor="middle" fill="%23666" font-size="20">プレイ中の写真をここに配置</text></svg>') center/cover;
+            filter: brightness(0.7);
+        }
+
+        /* グラデーションオーバーレイ */
+        .gradient-overlay {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                135deg,
+                rgba(255,0,100,0.3) 0%,
+                rgba(0,100,255,0.3) 100%
+            );
+            mix-blend-mode: multiply;
+        }
+
+        /* 斜めのアクセントライン */
+        .diagonal-accent {
+            position: absolute;
+            width: 150%;
+            height: 3px;
+            background: linear-gradient(90deg, 
+                transparent 0%,
+                #00ff88 20%,
+                #00ff88 80%,
+                transparent 100%
+            );
+            transform: rotate(-15deg);
+            top: 60%;
+            left: -25%;
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        /* トーナメント情報 */
+        .tournament-badge {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            background: rgba(0,0,0,0.8);
+            padding: 10px 20px;
+            border-radius: 25px;
+            border: 2px solid #00ff88;
+            backdrop-filter: blur(10px);
+        }
+
+        .tournament-name {
+            color: #00ff88;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .tournament-round {
+            color: #fff;
+            font-size: 11px;
+            margin-top: 4px;
+            letter-spacing: 1px;
+            opacity: 0.9;
+        }
+
+        /* 試合結果セクション */
+        .match-result {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            padding: 40px;
+            background: linear-gradient(
+                to top,
+                rgba(0,0,0,0.95) 0%,
+                rgba(0,0,0,0.7) 70%,
+                transparent 100%
+            );
+        }
+
+        /* プレイヤー名と結果 */
+        .players-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .player {
+            flex: 1;
+            text-align: center;
+        }
+
+        .player-name {
+            color: #fff;
+            font-size: 28px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        /* ダブルス時の2人目の名前のスタイル */
+        .player-name-doubles {
+            font-size: 22px;
+            margin-top: 5px;
+            margin-bottom: 5px;
+        }
+
+        /* ダブルスモード時の1人目の名前調整 */
+        .doubles-mode .player-name:first-of-type {
+            font-size: 22px;
+        }
+
+        .player-country {
+            color: #888;
+            font-size: 14px;
+            letter-spacing: 2px;
+        }
+
+        .vs-divider {
+            color: #00ff88;
+            font-size: 20px;
+            font-weight: bold;
+            padding: 0 20px;
+            position: relative;
+        }
+
+        .vs-divider::before,
+        .vs-divider::after {
+            content: '';
+            position: absolute;
+            width: 30px;
+            height: 1px;
+            background: #00ff88;
+            top: 50%;
+        }
+
+        .vs-divider::before {
+            left: -35px;
+        }
+
+        .vs-divider::after {
+            right: -35px;
+        }
+
+        /* スコア表示 */
+        .score-container {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .game-score {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 10px;
+            padding: 10px 20px;
+            backdrop-filter: blur(5px);
+        }
+
+        .game-label {
+            color: #888;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .score {
+            color: #fff;
+            font-size: 24px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .score-divider {
+            color: #00ff88;
+        }
+
+        .winner-score {
+            color: #00ff88;
+        }
+
+        /* 勝者インジケーター */
+        .winner-indicator {
+            position: absolute;
+            bottom: 200px;
+            background: linear-gradient(135deg, #00ff88, #00cc66);
+            color: #000;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            animation: pulse 2s infinite;
+            transform: rotate(-10deg);
+            transform-origin: center;
+            z-index: 10;
+            box-shadow: 0 4px 15px rgba(0, 255, 136, 0.5);
+        }
+        
+        /* プレイヤー1が勝者の場合 */
+        .winner-indicator.winner-player1 {
+            left: 50px;
+            right: auto;
+        }
+        
+        /* プレイヤー2が勝者の場合 */
+        .winner-indicator.winner-player2 {
+            left: auto;
+            right: 50px;
+            transform: rotate(10deg);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: rotate(-10deg) scale(1); }
+            50% { transform: rotate(-10deg) scale(1.05); }
+        }
+        
+        @keyframes pulse-right {
+            0%, 100% { transform: rotate(10deg) scale(1); }
+            50% { transform: rotate(10deg) scale(1.05); }
+        }
+        
+        .winner-indicator.winner-player2 {
+            animation: pulse-right 2s infinite;
+        }
+
+        /* 日付と場所 */
+        .match-info {
+            position: absolute;
+            bottom: 20px;
+            left: 40px;
+            color: #666;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        /* レスポンシブ対応 */
+        @media (max-width: 768px) {
+            .player-name {
+                font-size: 22px;
+            }
+            
+            .player-name-doubles {
+                font-size: 18px;
+            }
+            
+            .doubles-mode .player-name:first-of-type {
+                font-size: 18px;
+            }
+
+            .score {
+                font-size: 20px;
+            }
+            
+            .game-label {
+                font-size: 9px;
+            }
+            
+            .game-score {
+                padding: 8px 15px;
+            }
+
+            .score-container {
+                gap: 15px;
+            }
+            
+            .tournament-badge {
+                top: 20px;
+                left: 20px;
+                padding: 8px 15px;
+            }
+            
+            .tournament-name {
+                font-size: 11px;
+            }
+            
+            .tournament-round {
+                font-size: 10px;
+            }
+            
+            .winner-indicator {
+                bottom: 180px;
+                font-size: 11px;
+                padding: 6px 15px;
+            }
+            
+            .winner-indicator.winner-player1 {
+                left: 30px;
+            }
+            
+            .winner-indicator.winner-player2 {
+                right: 30px;
+            }
+            
+            .match-info {
+                font-size: 10px;
+                bottom: 15px;
+                left: 30px;
+            }
+            
+            .match-result {
+                padding: 30px 20px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .player-name {
+                font-size: 18px;
+            }
+            
+            .player-name-doubles {
+                font-size: 15px;
+            }
+            
+            .doubles-mode .player-name:first-of-type {
+                font-size: 15px;
+            }
+
+            .score {
+                font-size: 16px;
+            }
+            
+            .game-label {
+                font-size: 8px;
+            }
+            
+            .game-score {
+                padding: 6px 12px;
+            }
+
+            .score-container {
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 8px;
+                justify-content: center;
+            }
+            
+            .tournament-badge {
+                top: 15px;
+                left: 15px;
+                padding: 6px 12px;
+            }
+            
+            .tournament-name {
+                font-size: 10px;
+            }
+            
+            .tournament-round {
+                font-size: 9px;
+            }
+            
+            .winner-indicator {
+                bottom: 150px;
+                font-size: 10px;
+                padding: 5px 12px;
+            }
+            
+            .match-result {
+                padding: 25px 15px;
+            }
+            
+            .vs-divider {
+                font-size: 16px;
+                padding: 0 10px;
+            }
+            
+            .player-country {
+                font-size: 12px;
+            }
+        }
+
+        /* 編集モード用スタイル */
+        .editable {
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .editable:hover {
+            background: rgba(0, 255, 136, 0.1);
+            border-radius: 4px;
+            padding: 2px 4px;
+            margin: -2px -4px;
+        }
+
+        .editable:focus {
+            outline: 2px solid #00ff88;
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 4px;
+        }
+
+        input.edit-input {
+            background: transparent;
+            border: none;
+            color: inherit;
+            font: inherit;
+            text-align: inherit;
+            width: 100%;
+            padding: 2px;
+        }
+
+        input.edit-input:focus {
+            outline: none;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 4px;
+        }
+
+        /* 編集コントロールパネル */
+        .edit-controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            bottom: 20px;
+            background: rgba(0, 0, 0, 0.95);
+            border: 2px solid #00ff88;
+            border-radius: 10px;
+            padding: 20px;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            width: 280px;
+            overflow-y: auto;
+            max-height: calc(100vh - 40px);
+            box-shadow: -5px 0 20px rgba(0, 0, 0, 0.5);
+        }
+
+        @media (max-width: 1200px) {
+            .edit-controls {
+                position: fixed;
+                top: auto;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                width: 100%;
+                max-height: 45vh;
+                border-radius: 20px 20px 0 0;
+                max-width: none;
+                padding: 15px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .edit-controls {
+                max-height: 50vh;
+                padding: 12px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .edit-controls {
+                max-height: 55vh;
+                padding: 10px;
+            }
+        }
+
+        /* スクロールバーのスタイリング */
+        .edit-controls::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .edit-controls::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        .edit-controls::-webkit-scrollbar-thumb {
+            background: #00ff88;
+            border-radius: 4px;
+        }
+
+        .edit-controls::-webkit-scrollbar-thumb:hover {
+            background: #00cc66;
+        }
+
+        .control-title {
+            color: #00ff88;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        @media (max-width: 768px) {
+            .control-title {
+                font-size: 14px;
+                margin-bottom: 10px;
+            }
+        }
+
+        .control-group {
+            margin-bottom: 15px;
+        }
+        
+        @media (max-width: 768px) {
+            .control-group {
+                margin-bottom: 10px;
+            }
+        }
+
+        .control-label {
+            color: #888;
+            font-size: 12px;
+            margin-bottom: 5px;
+            display: block;
+        }
+        
+        @media (max-width: 768px) {
+            .control-label {
+                font-size: 11px;
+                margin-bottom: 3px;
+            }
+        }
+
+        .control-input {
+            width: 100%;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            color: #fff;
+            font-size: 14px;
+        }
+        
+        @media (max-width: 768px) {
+            .control-input {
+                padding: 6px;
+                font-size: 13px;
+            }
+        }
+
+        .control-input:focus {
+            outline: none;
+            border-color: #00ff88;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .control-button {
+            width: 100%;
+            padding: 10px;
+            background: linear-gradient(135deg, #00ff88, #00cc66);
+            border: none;
+            border-radius: 5px;
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        
+        @media (max-width: 768px) {
+            .control-button {
+                padding: 8px;
+                font-size: 13px;
+            }
+        }
+
+        .control-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 255, 136, 0.4);
+        }
+
+        .winner-select {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .winner-option {
+            flex: 1;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            color: #fff;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .winner-option:hover {
+            background: rgba(0, 255, 136, 0.2);
+        }
+
+        .winner-option.selected {
+            background: rgba(0, 255, 136, 0.4);
+            border-color: #00ff88;
+        }
+    </style>
+</head>
+<body>
+    <!-- 編集コントロールパネル -->
+    <div class="edit-controls">
+        <div class="control-title">試合結果エディター</div>
+        
+        <div class="control-group">
+            <label class="control-label">試合タイプ</label>
+            <div class="winner-select">
+                <div class="winner-option selected" id="matchSingles" data-type="singles">シングルス</div>
+                <div class="winner-option" id="matchDoubles" data-type="doubles">ダブルス</div>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label class="control-label">トーナメント名</label>
+            <input type="text" class="control-input" id="tournamentInput" value="Championship 2025">
+        </div>
+
+        <div class="control-group">
+            <label class="control-label">試合ラウンド</label>
+            <input type="text" class="control-input" id="roundInput" value="決勝" placeholder="例: 決勝、準決勝、3回戦">
+        </div>
+
+        <div class="control-group" id="singlesPlayers1">
+            <label class="control-label">プレイヤー1</label>
+            <input type="text" class="control-input" id="player1Input" value="YAMADA Taro">
+            <input type="text" class="control-input" id="country1Input" value="JPN" style="margin-top: 5px;">
+        </div>
+
+        <div class="control-group" id="doublesPlayers1" style="display: none;">
+            <label class="control-label">チーム1</label>
+            <input type="text" class="control-input" id="team1Player1Input" value="YAMADA Taro" placeholder="プレイヤー1">
+            <input type="text" class="control-input" id="team1Player2Input" value="TANAKA Ichiro" placeholder="プレイヤー2" style="margin-top: 5px;">
+            <input type="text" class="control-input" id="team1CountryInput" value="JPN" placeholder="国" style="margin-top: 5px;">
+        </div>
+
+        <div class="control-group" id="singlesPlayers2">
+            <label class="control-label">プレイヤー2</label>
+            <input type="text" class="control-input" id="player2Input" value="SUZUKI Jiro">
+            <input type="text" class="control-input" id="country2Input" value="JPN" style="margin-top: 5px;">
+        </div>
+
+        <div class="control-group" id="doublesPlayers2" style="display: none;">
+            <label class="control-label">チーム2</label>
+            <input type="text" class="control-input" id="team2Player1Input" value="SUZUKI Jiro" placeholder="プレイヤー1">
+            <input type="text" class="control-input" id="team2Player2Input" value="SATO Saburo" placeholder="プレイヤー2" style="margin-top: 5px;">
+            <input type="text" class="control-input" id="team2CountryInput" value="JPN" placeholder="国" style="margin-top: 5px;">
+        </div>
+
+        <div class="control-group">
+            <label class="control-label">Game 1 スコア</label>
+            <div style="display: flex; gap: 10px;">
+                <input type="number" class="control-input" id="game1Score1" value="21" min="0" max="30">
+                <input type="number" class="control-input" id="game1Score2" value="18" min="0" max="30">
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label class="control-label">Game 2 スコア</label>
+            <div style="display: flex; gap: 10px;">
+                <input type="number" class="control-input" id="game2Score1" value="19" min="0" max="30">
+                <input type="number" class="control-input" id="game2Score2" value="21" min="0" max="30">
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label class="control-label">Game 3 スコア</label>
+            <div style="display: flex; gap: 10px;">
+                <input type="number" class="control-input" id="game3Score1" value="21" min="0" max="30">
+                <input type="number" class="control-input" id="game3Score2" value="15" min="0" max="30">
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label class="control-label">勝者</label>
+            <div class="winner-select">
+                <div class="winner-option selected" id="winnerPlayer1" data-player="1">プレイヤー1</div>
+                <div class="winner-option" id="winnerPlayer2" data-player="2">プレイヤー2</div>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label class="control-label">日付</label>
+            <input type="date" class="control-input" id="matchDateInput" value="2025-08-13">
+        </div>
+
+        <div class="control-group">
+            <label class="control-label">場所</label>
+            <input type="text" class="control-input" id="matchLocationInput" value="Tokyo Metropolitan Gymnasium">
+        </div>
+
+        <div class="control-group">
+            <label class="control-label">プレイ中の画像</label>
+            <input type="file" class="control-input" id="imageUpload" accept="image/*" style="padding: 5px;">
+            <div id="imagePreview" style="margin-top: 10px; display: none;">
+                <img src="" alt="プレビュー" style="width: 100%; border-radius: 5px;">
+            </div>
+            
+            <div id="imageControls" style="display: none; margin-top: 10px;">
+                <label class="control-label" style="font-size: 11px;">画像位置調整</label>
+                <div style="margin-bottom: 8px;">
+                    <label style="color: #666; font-size: 10px;">水平位置</label>
+                    <input type="range" id="imagePosX" min="0" max="100" value="50" style="width: 100%;">
+                </div>
+                <div style="margin-bottom: 8px;">
+                    <label style="color: #666; font-size: 10px;">垂直位置</label>
+                    <input type="range" id="imagePosY" min="0" max="100" value="50" style="width: 100%;">
+                </div>
+                <div style="margin-bottom: 8px;">
+                    <label style="color: #666; font-size: 10px;">ズーム</label>
+                    <input type="range" id="imageZoom" min="50" max="200" value="100" style="width: 100%;">
+                </div>
+            </div>
+            
+            <button class="control-button" onclick="removeImage()" id="removeImageBtn" style="display: none; margin-top: 5px; background: #ff4444;">画像を削除</button>
+        </div>
+
+        <button class="control-button" onclick="updateCard()">更新</button>
+        
+        <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.2);">
+            <label class="control-label">画像として保存</label>
+            <button class="control-button" onclick="downloadCard('png')" style="background: linear-gradient(135deg, #4a90e2, #357abd);">PNG形式でダウンロード</button>
+            <button class="control-button" onclick="downloadCard('jpeg')" style="margin-top: 10px; background: linear-gradient(135deg, #e24a90, #bd357a);">JPEG形式でダウンロード</button>
+        </div>
+    </div>
+
+    <div class="result-card">
+        <!-- 背景画像 -->
+        <div class="player-image"></div>
+        <div class="gradient-overlay"></div>
+        <div class="diagonal-accent"></div>
+
+        <!-- トーナメント情報 -->
+        <div class="tournament-badge">
+            <div class="tournament-name" id="tournamentName">Championship 2025</div>
+            <div class="tournament-round" id="tournamentRound">決勝</div>
+        </div>
+
+        <!-- 勝者表示 -->
+        <div class="winner-indicator" id="winnerIndicator">WINNER</div>
+
+        <!-- 試合結果 -->
+        <div class="match-result">
+            <div class="players-container">
+                <div class="player">
+                    <div class="player-name" id="player1Name">YAMADA Taro</div>
+                    <div class="player-name player-name-doubles" id="player1Name2" style="display: none;"></div>
+                    <div class="player-country" id="player1Country">JPN</div>
+                </div>
+                <div class="vs-divider">VS</div>
+                <div class="player">
+                    <div class="player-name" id="player2Name">SUZUKI Jiro</div>
+                    <div class="player-name player-name-doubles" id="player2Name2" style="display: none;"></div>
+                    <div class="player-country" id="player2Country">JPN</div>
+                </div>
+            </div>
+
+            <!-- スコア -->
+            <div class="score-container">
+                <div class="game-score">
+                    <div class="game-label">Game 1</div>
+                    <div class="score">
+                        <span id="g1s1" class="winner-score">21</span>
+                        <span class="score-divider">-</span>
+                        <span id="g1s2">18</span>
+                    </div>
+                </div>
+                <div class="game-score">
+                    <div class="game-label">Game 2</div>
+                    <div class="score">
+                        <span id="g2s1">19</span>
+                        <span class="score-divider">-</span>
+                        <span id="g2s2" class="winner-score">21</span>
+                    </div>
+                </div>
+                <div class="game-score">
+                    <div class="game-label">Game 3</div>
+                    <div class="score">
+                        <span id="g3s1" class="winner-score">21</span>
+                        <span class="score-divider">-</span>
+                        <span id="g3s2">15</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 日付と場所 -->
+        <div class="match-info" id="matchInfo">
+            2025.08.13 | Tokyo Metropolitan Gymnasium
+        </div>
+    </div>
+
+    <script>
+        // 試合タイプの切り替え
+        document.getElementById('matchSingles').addEventListener('click', function() {
+            document.getElementById('matchSingles').classList.add('selected');
+            document.getElementById('matchDoubles').classList.remove('selected');
+            
+            // シングルス用の入力フィールドを表示
+            document.getElementById('singlesPlayers1').style.display = 'block';
+            document.getElementById('singlesPlayers2').style.display = 'block';
+            document.getElementById('doublesPlayers1').style.display = 'none';
+            document.getElementById('doublesPlayers2').style.display = 'none';
+            
+            // プレイヤー名表示を切り替え
+            document.getElementById('player1Name2').style.display = 'none';
+            document.getElementById('player2Name2').style.display = 'none';
+        });
+
+        document.getElementById('matchDoubles').addEventListener('click', function() {
+            document.getElementById('matchDoubles').classList.add('selected');
+            document.getElementById('matchSingles').classList.remove('selected');
+            
+            // ダブルス用の入力フィールドを表示
+            document.getElementById('singlesPlayers1').style.display = 'none';
+            document.getElementById('singlesPlayers2').style.display = 'none';
+            document.getElementById('doublesPlayers1').style.display = 'block';
+            document.getElementById('doublesPlayers2').style.display = 'block';
+            
+            // プレイヤー名表示を切り替え
+            document.getElementById('player1Name2').style.display = 'block';
+            document.getElementById('player2Name2').style.display = 'block';
+        });
+
+        // 勝者選択のハンドリング
+        document.getElementById('winnerPlayer1').addEventListener('click', function() {
+            document.getElementById('winnerPlayer1').classList.add('selected');
+            document.getElementById('winnerPlayer2').classList.remove('selected');
+        });
+
+        document.getElementById('winnerPlayer2').addEventListener('click', function() {
+            document.getElementById('winnerPlayer2').classList.add('selected');
+            document.getElementById('winnerPlayer1').classList.remove('selected');
+        });
+
+        // カードの更新関数
+        function updateCard() {
+            // トーナメント名とラウンドを更新
+            document.getElementById('tournamentName').textContent = document.getElementById('tournamentInput').value;
+            document.getElementById('tournamentRound').textContent = document.getElementById('roundInput').value;
+            
+            // シングルス/ダブルスに応じてプレイヤー名を更新
+            const isDoubles = document.getElementById('matchDoubles').classList.contains('selected');
+            
+            if (isDoubles) {
+                // ダブルスの場合
+                document.querySelector('.result-card').classList.add('doubles-mode');
+                document.getElementById('player1Name').textContent = document.getElementById('team1Player1Input').value;
+                document.getElementById('player1Name').style.fontSize = '22px';
+                document.getElementById('player1Name2').textContent = document.getElementById('team1Player2Input').value;
+                document.getElementById('player1Name2').style.display = 'block';
+                document.getElementById('player1Country').textContent = document.getElementById('team1CountryInput').value;
+                
+                document.getElementById('player2Name').textContent = document.getElementById('team2Player1Input').value;
+                document.getElementById('player2Name').style.fontSize = '22px';
+                document.getElementById('player2Name2').textContent = document.getElementById('team2Player2Input').value;
+                document.getElementById('player2Name2').style.display = 'block';
+                document.getElementById('player2Country').textContent = document.getElementById('team2CountryInput').value;
+            } else {
+                // シングルスの場合
+                document.querySelector('.result-card').classList.remove('doubles-mode');
+                document.getElementById('player1Name').textContent = document.getElementById('player1Input').value;
+                document.getElementById('player1Name').style.fontSize = '28px';
+                document.getElementById('player1Name2').style.display = 'none';
+                document.getElementById('player1Country').textContent = document.getElementById('country1Input').value;
+                
+                document.getElementById('player2Name').textContent = document.getElementById('player2Input').value;
+                document.getElementById('player2Name').style.fontSize = '28px';
+                document.getElementById('player2Name2').style.display = 'none';
+                document.getElementById('player2Country').textContent = document.getElementById('country2Input').value;
+            }
+            
+            // スコアを更新
+            const g1s1 = parseInt(document.getElementById('game1Score1').value);
+            const g1s2 = parseInt(document.getElementById('game1Score2').value);
+            const g2s1 = parseInt(document.getElementById('game2Score1').value);
+            const g2s2 = parseInt(document.getElementById('game2Score2').value);
+            const g3s1 = parseInt(document.getElementById('game3Score1').value);
+            const g3s2 = parseInt(document.getElementById('game3Score2').value);
+            
+            // Game 1のスコアと勝者ハイライト
+            document.getElementById('g1s1').textContent = g1s1;
+            document.getElementById('g1s2').textContent = g1s2;
+            document.getElementById('g1s1').className = g1s1 > g1s2 ? 'winner-score' : '';
+            document.getElementById('g1s2').className = g1s2 > g1s1 ? 'winner-score' : '';
+            
+            // Game 2のスコアと勝者ハイライト
+            document.getElementById('g2s1').textContent = g2s1;
+            document.getElementById('g2s2').textContent = g2s2;
+            document.getElementById('g2s1').className = g2s1 > g2s2 ? 'winner-score' : '';
+            document.getElementById('g2s2').className = g2s2 > g2s1 ? 'winner-score' : '';
+            
+            // Game 3のスコアと勝者ハイライト
+            document.getElementById('g3s1').textContent = g3s1;
+            document.getElementById('g3s2').textContent = g3s2;
+            document.getElementById('g3s1').className = g3s1 > g3s2 ? 'winner-score' : '';
+            document.getElementById('g3s2').className = g3s2 > g3s1 ? 'winner-score' : '';
+            
+            // 勝者インジケーターの位置を更新
+            const winnerIndicator = document.getElementById('winnerIndicator');
+            if (document.getElementById('winnerPlayer1').classList.contains('selected')) {
+                winnerIndicator.className = 'winner-indicator winner-player1';
+            } else {
+                winnerIndicator.className = 'winner-indicator winner-player2';
+            }
+            
+            // 日付と場所を更新
+            const dateInput = document.getElementById('matchDateInput').value;
+            const location = document.getElementById('matchLocationInput').value;
+            if (dateInput) {
+                const date = new Date(dateInput);
+                const formattedDate = date.getFullYear() + '.' + 
+                                    String(date.getMonth() + 1).padStart(2, '0') + '.' + 
+                                    String(date.getDate()).padStart(2, '0');
+                document.getElementById('matchInfo').textContent = formattedDate + ' | ' + location;
+            } else {
+                document.getElementById('matchInfo').textContent = location;
+            }
+        }
+
+        // 画像位置の更新
+        function updateImagePosition() {
+            const playerImage = document.querySelector('.player-image');
+            const posX = document.getElementById('imagePosX').value;
+            const posY = document.getElementById('imagePosY').value;
+            const zoom = document.getElementById('imageZoom').value;
+            
+            playerImage.style.backgroundPosition = `${posX}% ${posY}%`;
+            playerImage.style.backgroundSize = `${zoom}%`;
+        }
+
+        // 画像ダウンロード機能
+        function downloadCard(format) {
+            // 更新ボタンを押して最新の状態にする
+            updateCard();
+            
+            // 少し待ってからキャプチャ（DOMの更新を待つ）
+            setTimeout(() => {
+                const card = document.querySelector('.result-card');
+                
+                // html2canvasでカードをキャプチャ
+                html2canvas(card, {
+                    scale: 2, // 高解像度でキャプチャ
+                    backgroundColor: null,
+                    logging: false,
+                    useCORS: true,
+                    allowTaint: true
+                }).then(canvas => {
+                    // ダウンロードリンクを作成
+                    const link = document.createElement('a');
+                    const date = new Date();
+                    const timestamp = date.getFullYear() + 
+                                    String(date.getMonth() + 1).padStart(2, '0') + 
+                                    String(date.getDate()).padStart(2, '0') + '_' +
+                                    String(date.getHours()).padStart(2, '0') +
+                                    String(date.getMinutes()).padStart(2, '0');
+                    
+                    if (format === 'png') {
+                        link.download = `badminton_result_${timestamp}.png`;
+                        link.href = canvas.toDataURL('image/png');
+                    } else {
+                        link.download = `badminton_result_${timestamp}.jpg`;
+                        link.href = canvas.toDataURL('image/jpeg', 0.95);
+                    }
+                    
+                    // ダウンロードを実行
+                    link.click();
+                }).catch(error => {
+                    console.error('画像の生成に失敗しました:', error);
+                    alert('画像の生成に失敗しました。もう一度お試しください。');
+                });
+            }, 100);
+        }
+
+        // 画像削除処理（グローバル関数として定義）
+        function removeImage() {
+            // プレビューを非表示
+            document.getElementById('imagePreview').style.display = 'none';
+            document.getElementById('imageControls').style.display = 'none';
+            document.getElementById('removeImageBtn').style.display = 'none';
+            
+            // ファイル入力をリセット
+            document.getElementById('imageUpload').value = '';
+            
+            // スライダーをリセット
+            document.getElementById('imagePosX').value = 50;
+            document.getElementById('imagePosY').value = 50;
+            document.getElementById('imageZoom').value = 100;
+            
+            // 背景画像をデフォルトに戻す
+            const playerImage = document.querySelector('.player-image');
+            playerImage.style.backgroundImage = "url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 500\"><rect fill=\"%23333\" width=\"800\" height=\"500\"/><text x=\"400\" y=\"250\" text-anchor=\"middle\" fill=\"%23666\" font-size=\"20\">プレイ中の写真をここに配置</text></svg>')";
+        }
+
+        // ページ読み込み時に初期値を設定
+        window.addEventListener('DOMContentLoaded', function() {
+            updateCard();
+            
+            // 画像アップロード処理
+            const imageUpload = document.getElementById('imageUpload');
+            if (imageUpload) {
+                imageUpload.addEventListener('change', function(event) {
+                    const file = event.target.files[0];
+                    if (file && file.type.startsWith('image/')) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            // プレビュー表示
+                            const preview = document.getElementById('imagePreview');
+                            const previewImg = preview.querySelector('img');
+                            previewImg.src = e.target.result;
+                            preview.style.display = 'block';
+                            document.getElementById('imageControls').style.display = 'block';
+                            document.getElementById('removeImageBtn').style.display = 'block';
+                            
+                            // 背景画像として設定
+                            const playerImage = document.querySelector('.player-image');
+                            playerImage.style.backgroundImage = `url(${e.target.result})`;
+                            playerImage.style.backgroundSize = '100%';
+                            playerImage.style.backgroundPosition = '50% 50%';
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+            }
+            
+            // 画像位置調整のスライダーイベント
+            const imagePosX = document.getElementById('imagePosX');
+            const imagePosY = document.getElementById('imagePosY');
+            const imageZoom = document.getElementById('imageZoom');
+            
+            if (imagePosX) {
+                imagePosX.addEventListener('input', updateImagePosition);
+            }
+            if (imagePosY) {
+                imagePosY.addEventListener('input', updateImagePosition);
+            }
+            if (imageZoom) {
+                imageZoom.addEventListener('input', updateImagePosition);
+            }
+        });
+    </script>
+</body>
+</html>
