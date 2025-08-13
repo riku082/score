@@ -34,7 +34,8 @@
         @media (max-width: 768px) {
             body {
                 padding: 10px;
-                padding-bottom: 60vh;
+                padding-bottom: 55vh;
+                min-height: 100vh;
             }
         }
 
@@ -53,7 +54,7 @@
         
         @media (max-width: 768px) {
             .result-card {
-                height: 400px;
+                height: 300px;
                 max-width: 100%;
                 border-radius: 15px;
             }
@@ -61,12 +62,19 @@
         
         @media (max-width: 480px) {
             .result-card {
-                height: 350px;
+                height: 280px;
+                max-width: 95%;
             }
         }
 
         .result-card:hover {
             transform: translateY(-10px);
+        }
+        
+        @media (max-width: 768px) {
+            .result-card:hover {
+                transform: none;
+            }
         }
 
         /* 背景画像エリア */
@@ -266,7 +274,7 @@
         /* 勝者インジケーター */
         .winner-indicator {
             position: absolute;
-            bottom: 200px;
+            bottom: 180px;
             background: linear-gradient(135deg, #00ff88, #00cc66);
             color: #000;
             padding: 8px 20px;
@@ -322,87 +330,19 @@
         /* レスポンシブ対応 */
         @media (max-width: 768px) {
             .player-name {
-                font-size: 22px;
-            }
-            
-            .player-name-doubles {
-                font-size: 18px;
-            }
-            
-            .doubles-mode .player-name:first-of-type {
-                font-size: 18px;
-            }
-
-            .score {
-                font-size: 20px;
-            }
-            
-            .game-label {
-                font-size: 9px;
-            }
-            
-            .game-score {
-                padding: 8px 15px;
-            }
-
-            .score-container {
-                gap: 15px;
-            }
-            
-            .tournament-badge {
-                top: 20px;
-                left: 20px;
-                padding: 8px 15px;
-            }
-            
-            .tournament-name {
-                font-size: 11px;
-            }
-            
-            .tournament-round {
-                font-size: 10px;
-            }
-            
-            .winner-indicator {
-                bottom: 180px;
-                font-size: 11px;
-                padding: 6px 15px;
-            }
-            
-            .winner-indicator.winner-player1 {
-                left: 30px;
-            }
-            
-            .winner-indicator.winner-player2 {
-                right: 30px;
-            }
-            
-            .match-info {
-                font-size: 10px;
-                bottom: 15px;
-                left: 30px;
-            }
-            
-            .match-result {
-                padding: 30px 20px;
-            }
-        }
-        
-        @media (max-width: 480px) {
-            .player-name {
-                font-size: 18px;
-            }
-            
-            .player-name-doubles {
-                font-size: 15px;
-            }
-            
-            .doubles-mode .player-name:first-of-type {
-                font-size: 15px;
-            }
-
-            .score {
                 font-size: 16px;
+            }
+            
+            .player-name-doubles {
+                font-size: 14px;
+            }
+            
+            .doubles-mode .player-name:first-of-type {
+                font-size: 14px;
+            }
+
+            .score {
+                font-size: 14px;
             }
             
             .game-label {
@@ -410,14 +350,11 @@
             }
             
             .game-score {
-                padding: 6px 12px;
+                padding: 5px 10px;
             }
 
             .score-container {
-                flex-direction: row;
-                flex-wrap: wrap;
                 gap: 8px;
-                justify-content: center;
             }
             
             .tournament-badge {
@@ -435,22 +372,97 @@
             }
             
             .winner-indicator {
-                bottom: 150px;
+                bottom: 110px;
                 font-size: 10px;
                 padding: 5px 12px;
             }
             
+            .winner-indicator.winner-player1 {
+                left: 20px;
+            }
+            
+            .winner-indicator.winner-player2 {
+                right: 20px;
+            }
+            
+            .match-info {
+                font-size: 9px;
+                bottom: 10px;
+                left: 20px;
+            }
+            
             .match-result {
-                padding: 25px 15px;
+                padding: 20px 15px;
+            }
+            
+            .diagonal-accent {
+                display: none;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .player-name {
+                font-size: 14px;
+            }
+            
+            .player-name-doubles {
+                font-size: 12px;
+            }
+            
+            .doubles-mode .player-name:first-of-type {
+                font-size: 12px;
+            }
+
+            .score {
+                font-size: 12px;
+            }
+            
+            .game-label {
+                font-size: 7px;
+            }
+            
+            .game-score {
+                padding: 4px 8px;
+            }
+
+            .score-container {
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 5px;
+                justify-content: center;
+            }
+            
+            .tournament-badge {
+                top: 10px;
+                left: 10px;
+                padding: 5px 10px;
+            }
+            
+            .tournament-name {
+                font-size: 9px;
+            }
+            
+            .tournament-round {
+                font-size: 8px;
+            }
+            
+            .winner-indicator {
+                bottom: 90px;
+                font-size: 9px;
+                padding: 4px 10px;
+            }
+            
+            .match-result {
+                padding: 15px 10px;
             }
             
             .vs-divider {
-                font-size: 16px;
-                padding: 0 10px;
+                font-size: 14px;
+                padding: 0 8px;
             }
             
             .player-country {
-                font-size: 12px;
+                font-size: 10px;
             }
         }
 
