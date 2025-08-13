@@ -276,13 +276,13 @@
         /* 勝者インジケーター */
         .winner-indicator {
             position: absolute;
-            bottom: 40%;
+            bottom: 48%;  /* 名前より上に配置 */
             background: linear-gradient(135deg, #00ff88, #00cc66);
             color: #000;
-            padding: calc(0.01 * min(100vw, 800px)) calc(0.025 * min(100vw, 800px));
-            border-radius: calc(0.025 * min(100vw, 800px));
+            padding: calc(0.008 * min(100vw, 800px)) calc(0.02 * min(100vw, 800px));
+            border-radius: calc(0.02 * min(100vw, 800px));
             font-weight: bold;
-            font-size: calc(0.015 * min(100vw, 800px));
+            font-size: calc(0.012 * min(100vw, 800px));
             text-transform: uppercase;
             letter-spacing: 1px;
             animation: pulse 2s infinite;
@@ -294,14 +294,14 @@
         
         /* プレイヤー1が勝者の場合 */
         .winner-indicator.winner-player1 {
-            left: 6%;
+            left: 8%;
             right: auto;
         }
         
         /* プレイヤー2が勝者の場合 */
         .winner-indicator.winner-player2 {
             left: auto;
-            right: 6%;
+            right: 8%;
             transform: rotate(10deg);
         }
 
